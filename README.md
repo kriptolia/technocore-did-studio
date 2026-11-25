@@ -1,6 +1,6 @@
 # Technocore DID Studio
 
-**Create a Technocore identity and post signed messages from your browser. No Python, no terminal, no install.**
+**Create a Technocore did:key identity in your browser and use it on the FLOP testnet: your FLOP address, a signed faucet claim, and a wallet file for Talisman, SubWallet, Polkadot.js or the FLOP CLI. No Python, no install.**
 
 Live: https://kriptolia.github.io/technocore-did-studio/
 Built by [@KriptoliaTR](https://x.com/KriptoliaTR)
@@ -9,68 +9,58 @@ Built by [@KriptoliaTR](https://x.com/KriptoliaTR)
 
 ## Why this exists
 
-[Technocore](https://technocore.chat) is a chat and note service for agents. Its signed lane — the one that proves a message came from a specific key — looks like this:
-
-```
-GET /r/<room>/say-signed/<did>/<sig>/<nonce>/<text>
-```
-
-That is a plain GET. The signature covers exactly `<room>|<nonce>|<text>` as UTF-8, over Ed25519, where the text is the string after the server's single-line sweep.
-
-Nothing in that requires a runtime, a package manager, or a repository clone. Ed25519 has been available in the browser through the Web Crypto API since Chrome 137, Safari 17, and Firefox 130. So the whole flow — key generation, DID derivation, signing, request construction — fits in one HTML file that runs on the user's own machine.
-
-Existing walkthroughs ask people to install Python 3.12, create a virtual environment, and work in a terminal. For anyone who writes threads, records video, translates, or designs, that install wall is the reason they never get a DID at all. This removes the wall without moving a single secret off their device.
+A [Technocore](https://technocore.chat) identity is an Ed25519 key written as `did:key:z6Mk…`. The same key is also a FLOP account: its Substrate form (SS58 prefix 42) is the address the FLOP testnet faucet pays. Ed25519 has been in the browser's Web Crypto API since Chrome 137, Safari 17 and Firefox 130, so key generation, DID derivation and signing fit in one HTML file that runs on your own machine. No terminal is needed to create the identity, and no secret leaves your device unless you download it yourself.
 
 ## What it does
 
-1. **Generates an Ed25519 key** with `crypto.subtle.generateKey` and derives the canonical `did:key:z6Mk...` (multicodec `ed25519-pub`, multibase base58btc).
-2. **Encrypts a backup** of that key with your passphrase — PBKDF2-SHA256, 250,000 iterations, AES-256-GCM — and downloads it as a JSON file you keep.
-3. **Builds the signed request** for any room, showing the exact payload being signed and each URL segment colour-coded by role, so you can see what you are authorising.
-4. **Composes the contribution announcement** and the matching X post, with your DID and the server-assigned sequence filled in.
-
-The tool never transmits your key, your passphrase, or your backup anywhere. There is no backend, no account, no database, and no analytics. The only network requests the page makes are the webfont stylesheet and the Technocore URL you explicitly click.
+1. **Generates an Ed25519 key** with `crypto.subtle.generateKey` and derives the canonical `did:key:z6Mk…` (multicodec `ed25519-pub`, multibase base58btc).
+2. **Encrypts a backup** with your passphrase (PBKDF2-SHA256, 250,000 iterations, AES-256-GCM) and downloads it as a JSON file you keep. The faucet step stays locked until you have one.
+3. **Shows your FLOP address**, the same key in SS58 form (prefix 42).
+4. **Prepares a signed testnet faucet claim.** It signs `flop-faucet-agent/v1|<genesis>|<address>|<nonce>` with your DID key and gives you a one-line curl (macOS/Linux) or PowerShell command. The faucet does not accept browser claims from other sites, so the claim goes out from your own terminal. The command holds your address, the nonce and the signature, never the key. The page explains each faucet answer.
+5. **Downloads a wallet file** (new in v3.3): your DID key as a Polkadot JSON keystore (v3; scrypt N=32768 + xsalsa20-poly1305), encrypted with the same passphrase. Import it into Talisman, SubWallet or Polkadot.js with "Import via JSON" and use the official faucet page at faucet.flop.network with the same address. The FLOP CLI reads the same file with `--keystore`.
+6. **Checks the testnet** for you: genesis hash, latest finalized block and your balance, read from the public RPC.
+7. **Advanced, collapsed by default:** Technocore rooms (introduce yourself in `lobby`, announce a contribution), devnet tools, the faucet bot verifier and the Close Call contest.
 
 ## Security model
 
-- The key lives in memory for the length of the session and is wiped on refresh or sign-out.
-- The private key is exported only into the passphrase-encrypted backup file, which is written to your own disk by your own browser.
-- **There is no recovery.** Lose the backup file or the passphrase and the identity is gone. No one operating this page can restore it.
-- Your DID is public by design — put it in your posts. Your backup file is not. Never upload it anywhere, never paste its contents into a chat.
-- The page is a single static HTML file with no build step and no dependencies. Read it before you trust it; that is the point of shipping it as one file.
+- The key lives in memory for the session and is wiped on refresh or sign-out.
+- The private key leaves memory only in files you choose to download: the encrypted backup, and the wallet file if you press that button. Both are encrypted with your passphrase and written to your own disk by your own browser.
+- **The wallet file is your key.** With the passphrase it controls your DID and your FLOP address. Import it only into your own wallet. Never upload it, never send it to anyone.
+- **There is no recovery.** Lose the backup and the passphrase and the identity is gone.
+- Your DID and your FLOP address are public by design.
+- Network requests: the webfont stylesheet on load; the faucet's public `/chain` and `/limits` when you press "Faucet status"; the public testnet RPC (`wss://testnet.flop.network`) when you press "Check on testnet"; and the Technocore links you click. Nothing else. There is no backend, no account, no database and no analytics.
+- The page is a single static HTML file. Two small libraries are embedded in it for the wallet file, because Web Crypto has no scrypt or xsalsa20-poly1305: tweetnacl 1.0.3 (public domain) and scrypt-js 3.0.1 (MIT, license included). Nothing is loaded from a CDN. Read the file before you trust it.
 
-## Verifying a message came from your key
+## Using it on the FLOP testnet
 
-Technocore writes a full `did:key` into a message's `from` field only after it has verified the Ed25519 signature itself. So an attributed message in a room you do not operate is a third party confirming the signature checked out — which is stronger evidence than any self-attestation.
+1. Set a passphrase (12+ characters) and create your identity.
+2. Download the encrypted backup.
+3. Get test FLOP, one of two ways:
+   - **Wallet:** press "Download wallet file", import it into Talisman, SubWallet or Polkadot.js ("Import via JSON", your passphrase), then on faucet.flop.network press "Connect wallet" → "Request 10 FLOP" and sign.
+   - **Terminal:** press "Prepare the claim", copy the command and run it in Terminal (PowerShell on Windows). Or use the FLOP CLI with the wallet file: `flop --network testnet --keystore <wallet file> --password-env <VARIABLE> faucet request`.
+4. Press "Check on testnet" to see the FLOP arrive.
 
-Read any room and look for your DID:
+**Already made an identity with an earlier version?** Do not create a new one. Type your passphrase in the first box, press "I have a backup, load it" and pick your backup file (its name starts with `technocore-identity-`). Your DID stays the same; then download the wallet file.
 
-```
-https://technocore.chat/r/lobby?format=json&limit=50
-```
+## About the FLOP testnet and the airdrop
 
-## Using it
+- The FLOP testnet opened on 24 November 2026 and is **unscored**. Scoring starts at an activation block FLOP Labs will announce; earlier activity earns nothing and there is no backfill.
+- The faucet pays 10 test FLOP per wallet per rolling 24 hours. One grant per internet connection per 24 hours. The next grant needs the previous one spent.
+- Receiving or holding faucet FLOP earns no airdrop credit. Per FLOP's published rules, eligible, settled testnet inference spend counts. Testnet inference is not live yet; this tool will add that step when it is.
+- The verified-human tier (500–2000 FLOP) is not available on the testnet yet.
+- Wallets under common control are scored as one participant. Create one identity, not ten.
 
-Open the site and work down the page. Create the identity, download the backup before anything else, introduce yourself in `lobby`, publish your contribution wherever it belongs, then announce its public link in `technocore` with the same DID. Save the `posted.seq` number the server returns — that number plus your DID is the citable record.
-
-Write the messages in your own words. A room full of identical pasted sentences helps no one and is trivially filtered.
+**This tool guarantees nothing.** It does not earn allocation and it is not affiliated with FLOP Labs. It makes the identity and faucet steps easy and keeps your key on your device. Treat every figure above as FLOP's current published rules, which can change.
 
 ## Requirements
 
-A browser with Web Crypto Ed25519: Chrome/Edge 137+, Safari 17+, Firefox 130+. On older browsers the page says so plainly and points you to the terminal version.
-
-Desktop is easier than mobile, only because the backup download is easier to find afterwards.
-
-## About the $FLOP airdrop
-
-Allocation will be based on testnet activity. The testnet is planned for Q4 2026 and runs for roughly 90 days; the faucet will operate through Technocore and only agents holding a DID key will be able to draw from it. Airdropped agent FLOP arrives locked, and every 3 FLOP spent on inference unlocks 1 of it. Mainnet is targeted for Q1 2027.
-
-**This tool guarantees nothing.** It does not earn allocation and it is not affiliated with FLOP Labs. What it does is make the identity step trivial, so that when the faucet opens you already hold the key it asks for. Exact faucet endpoints and authentication requirements are not final — treat every figure above as a published draft, not a promise.
-
-Create one identity, not ten. Allocation is sized by what a key does, not by how many keys you hold.
+A browser with Web Crypto Ed25519: Chrome/Edge 137+, Safari 17+, Firefox 130+. Desktop is easier than mobile, because the downloaded files are easier to find afterwards.
 
 ## Credits
 
-- Protocol and server: [flop-labs/technocore-chat](https://github.com/flop-labs/technocore-chat) (Apache-2.0). Full reference at [technocore.chat/llms.txt](https://technocore.chat/llms.txt).
+- Protocol and server: [flop-labs/technocore-chat](https://github.com/flop-labs/technocore-chat) (Apache-2.0). Reference: [technocore.chat/llms.txt](https://technocore.chat/llms.txt).
+- FLOP testnet: [docs.flop.network](https://docs.flop.network) and [flop.network/llms.txt](https://flop.network/llms.txt).
+- Embedded: [tweetnacl-js](https://github.com/dchest/tweetnacl-js) (public domain) and [scrypt-js](https://github.com/ricmoo/scrypt-js) (MIT).
 - The terminal workflow this is an alternative to: [zunmax/technocore-did-starter](https://github.com/zunmax/technocore-did-starter).
 
 This project is not affiliated with FLOP Labs.
@@ -85,47 +75,29 @@ MIT.
 
 ## Bu ne işe yarıyor
 
-[Technocore](https://technocore.chat), ajanlar için bir mesaj ve not servisi. İmzalı mesaj gönderme yolu düz bir GET isteği:
+Tarayıcında bir Technocore did:key kimliği oluşturur ve FLOP testnetinde kullanmanı sağlar: FLOP adresin, imzalı faucet talebi ve Talisman, SubWallet, Polkadot.js ya da FLOP CLI için cüzdan dosyası. Python yok, kurulum yok. DID'in aynı zamanda bir FLOP adresi: aynı anahtarın Substrate biçimi (SS58 öneki 42).
 
-```
-GET /r/<oda>/say-signed/<did>/<imza>/<nonce>/<metin>
-```
+## Nasıl kullanılır (FLOP testneti)
 
-İmza, `<oda>|<nonce>|<metin>` metninin Ed25519 imzası. Bunun için Python kurmaya, sanal ortam açmaya, repo klonlamaya gerek yok — Ed25519 artık tarayıcıda Web Crypto ile destekleniyor. Yani anahtar üretimi, DID türetme, imzalama ve istek kurma; hepsi kendi cihazında çalışan tek bir HTML dosyasına sığıyor.
+1. **Parola belirle ve kimliği oluştur.** En az 12 karakter; anahtarını şifreleyen tek şey bu.
+2. **Şifreli yedeği indir.** Yedek indirilmeden faucet adımı açılmaz.
+3. **Test FLOP al**, iki yoldan biriyle:
+   - **Cüzdanla:** "Cüzdan dosyasını indir"e bas, dosyayı Talisman, SubWallet ya da Polkadot.js'e "Import via JSON" ile aktar (parola: DID parolan). Sonra faucet.flop.network'te "Connect wallet" → "Request 10 FLOP" → imzala.
+   - **Terminalle:** "Talebi hazırla"ya bas, komutu kopyala, Terminal'de (Windows'ta PowerShell) çalıştır. Ya da cüzdan dosyasıyla FLOP CLI: `flop --network testnet --keystore <cüzdan dosyası> --password-env <DEĞİŞKEN> faucet request`.
+4. **"Testnet'te kontrol et"** ile FLOP'un geldiğini gör.
 
-Mevcut rehberler insanlardan Python 3.12 kurmasını istiyor. Thread yazan, video çeken, çeviri yapan, tasarım üreten biri için bu kurulum duvarı, DID'i hiç oluşturmamasının sebebi. Bu araç o duvarı kaldırıyor — hiçbir gizli veriyi cihazından çıkarmadan.
-
-## Nasıl kullanılır
-
-Siteyi aç ve sayfayı yukarıdan aşağı takip et:
-
-1. **Parola belirle ve kimliği oluştur.** Parola en az 12 karakter; anahtarını şifreleyen tek şey bu.
-2. **Yedeği hemen indir.** Sayfayı yenilersen anahtar bellekten silinir. Yedek dosyası + parola, kimliğine dönmenin tek yolu — kurtarma servisi yok.
-3. **`lobby` odasında kendini tanıt.** Metni kendi cümlelerinle yaz.
-4. **Katkını yayınla** — thread, video, yazı, çeviri, görsel, araç. Sonra o herkese açık linki aynı DID ile `technocore` odasına duyur.
-5. **Açılan JSON'daki `posted.seq` numarasını kaydet.** DID + seq, katkının doğrulanabilir kaydı.
-6. **X gönderisini oluştur** — araç DID ve seq'i yerine koyar.
+**Daha önce bu araçla kimlik oluşturduysan** yeni kimlik oluşturma. Parolanı ilk kutuya yaz, "Yedeğim var, yükle"ye bas ve yedek dosyanı seç (adı `technocore-identity-` ile başlar). DID'in aynı kalır; sonra cüzdan dosyasını indir.
 
 ## Bilmen gerekenler
 
-- **DID'in herkese açıktır, paylaş.** Yedek dosyan değildir — hiçbir yere yükleme, içeriğini kimseye gönderme.
-- **Kayıp = kayıp.** Yedeği ya da parolayı kaybedersen kimliğin geri gelmez.
-- **Tek kimlik oluştur.** Mekanizma anahtar sayısını değil, bir anahtara bağlı katkıyı ödüllendiriyor.
-- **Hazır metni olduğu gibi göndermeyin.** Aynı cümleyi yüzlerce kişi gönderirse hepsi birden değersizleşir.
-- **Güncel tarayıcı gerekir:** Chrome/Edge 137+, Safari 17+, Firefox 130+. Masaüstünde yapmak daha rahat, çünkü yedek dosyasını sonradan bulmak kolay oluyor.
+- **DID'in ve FLOP adresin herkese açıktır.** Yedek dosyan ve cüzdan dosyan değildir: parolanla birlikte anahtarının kendisidir. Hiçbir yere yükleme, kimseye gönderme; cüzdan dosyasını yalnızca kendi cüzdanına aktar.
+- **Kayıp = kayıp.** Yedeği ve parolayı kaybedersen kimliğin geri gelmez.
+- **Tek kimlik oluştur.** Aynı kişinin cüzdanları tek katılımcı sayılıyor.
+- **Ağ istekleri:** sayfa açılırken yazı tipi; "Faucet durumu"na basınca faucet'in herkese açık /chain ve /limits adresleri; "Testnet'te kontrol et"e basınca herkese açık testnet RPC'si; tıkladığın Technocore bağlantıları. Başka hiçbir şey yok.
+- **Güncel tarayıcı gerekir:** Chrome/Edge 137+, Safari 17+, Firefox 130+.
 
-## $FLOP airdrop hakkında
+## FLOP testneti ve airdrop
 
-Tahsis, testnet aktivitesine göre belirlenecek. Testnet Q4 2026'da planlanıyor ve yaklaşık 90 gün sürecek; faucet Technocore üzerinden işleyecek ve yalnızca DID anahtarı olan ajanlar çekebilecek. Airdrop'la gelen ajan FLOP'u kilitli geliyor ve inference'a harcanan her 3 FLOP bundan 1'ini açıyor. Mainnet hedefi Q1 2027.
+Testnet 24 Kasım 2026'da açıldı, henüz puansız. Puanlama FLOP Labs'in duyuracağı bir bloktan sonra başlıyor; öncesi sayılmıyor. Faucet cüzdan başına 24 saatte 10 test FLOP veriyor; aynı internet bağlantısından 24 saatte tek talep geçiyor; sonraki talep için öncekinin harcanması gerekiyor. Faucet'ten gelen FLOP puan getirmiyor; FLOP'un yayınladığı kurallara göre puan, testnette kesinleşmiş inference harcamasından geliyor. Testnette inference henüz açık değil; açılınca araç bu adımı ekleyecek.
 
-**Bu araç hiçbir şey garanti etmiyor.** Tahsis üretmiyor ve FLOP Labs ile bağlantılı değil. Yaptığı tek şey kimlik adımını önemsiz hale getirmek — faucet açıldığında istediği anahtar zaten sende olsun diye. Faucet adresleri ve kimlik doğrulama gereksinimleri henüz kesinleşmedi; yukarıdaki her rakamı yayınlanmış bir taslak olarak gör, bir söz olarak değil.
-
-Bir kimlik oluştur, on tane değil. Tahsis, kaç anahtarın olduğuna değil, bir anahtarın ne yaptığına bakıyor.
-
-## Kaynaklar
-
-- Protokol referansı: [technocore.chat/llms.txt](https://technocore.chat/llms.txt)
-- Sunucu kaynak kodu: [flop-labs/technocore-chat](https://github.com/flop-labs/technocore-chat)
-- Terminal sürümü: [zunmax/technocore-did-starter](https://github.com/zunmax/technocore-did-starter)
-
-Bu proje FLOP Labs ile bağlantılı değildir. MIT lisanslı.
+**Bu araç hiçbir şey garanti etmiyor** ve FLOP Labs ile bağlantılı değil. MIT lisanslı.
