@@ -1,6 +1,6 @@
 # Technocore DID Studio
 
-**Create a Technocore did:key identity in your browser and use it on the FLOP testnet: your FLOP address, a signed faucet claim, and a wallet file for Talisman, SubWallet, Polkadot.js or the FLOP CLI. No Python, no install.**
+**Create a Technocore did:key identity in your browser and use it on the FLOP testnet: your FLOP address, a signed faucet claim, and a wallet file for Talisman, SubWallet, Polkadot.js, the FLOP CLI or [Kriptolia FLOP Agent](https://github.com/kriptolia/flop-agent). No Python, no install.**
 
 Live: https://kriptolia.github.io/technocore-did-studio/
 Built by [@KriptoliaTR](https://x.com/KriptoliaTR)
@@ -19,7 +19,8 @@ A [Technocore](https://technocore.chat) identity is an Ed25519 key written as `d
 4. **Prepares a signed testnet faucet claim.** It signs `flop-faucet-agent/v1|<genesis>|<address>|<nonce>` with your DID key and gives you a one-line curl (macOS/Linux) or PowerShell command. The faucet does not accept browser claims from other sites, so the claim goes out from your own terminal. The command holds your address, the nonce and the signature, never the key. The page explains each faucet answer.
 5. **Downloads a wallet file** (new in v3.3): your DID key as a Polkadot JSON keystore (v3; scrypt N=32768 + xsalsa20-poly1305), encrypted with the same passphrase. Import it into Talisman, SubWallet or Polkadot.js with "Import via JSON" and use the official faucet page at faucet.flop.network with the same address. The FLOP CLI reads the same file with `--keystore`.
 6. **Checks the testnet** for you: genesis hash, latest finalized block and your balance, read from the public RPC.
-7. **Advanced, collapsed by default:** Technocore rooms (introduce yourself in `lobby`, announce a contribution), devnet tools, the faucet bot verifier and the Close Call contest.
+7. **Points to the spend step (new in v3.5):** step 4 links [Kriptolia FLOP Agent](https://github.com/kriptolia/flop-agent), an open-source command-line tool that pays independent miners for verified inference from the same wallet file, and its step-by-step guide ([English](https://github.com/kriptolia/flop-agent/blob/main/GUIDE.md), [Turkish](https://github.com/kriptolia/flop-agent/blob/main/REHBER.md)).
+8. **Advanced, collapsed by default:** Technocore rooms (introduce yourself in `lobby`, announce a contribution), devnet tools, the faucet bot verifier and the Close Call contest.
 
 ## Security model
 
@@ -36,17 +37,18 @@ A [Technocore](https://technocore.chat) identity is an Ed25519 key written as `d
 1. Set a passphrase (12+ characters) and create your identity.
 2. Download the encrypted backup.
 3. Get test FLOP, one of two ways:
-   - **Wallet:** press "Download wallet file", import it into Talisman, SubWallet or Polkadot.js ("Import via JSON", your passphrase), then on faucet.flop.network press "Connect wallet" → "Request 10 FLOP" and sign.
+   - **Wallet:** press "Download wallet file", import it into Talisman, SubWallet or Polkadot.js ("Import via JSON", your passphrase), then on faucet.flop.network press "Connect wallet" → "Request FLOP" and sign.
    - **Terminal:** press "Prepare the claim", copy the command and run it in Terminal (PowerShell on Windows). Or use the FLOP CLI with the wallet file: `flop --network testnet --keystore <wallet file> --password-env <VARIABLE> faucet request`.
 4. Press "Check on testnet" to see the FLOP arrive.
+5. Spend it on inference with [Kriptolia FLOP Agent](https://github.com/kriptolia/flop-agent) and the wallet file from step 2 ([guide](https://github.com/kriptolia/flop-agent/blob/main/GUIDE.md)).
 
 **Already made an identity with an earlier version?** Do not create a new one. Type your passphrase in the first box, press "I have a backup, load it" and pick your backup file (its name starts with `technocore-identity-`). Your DID stays the same; then download the wallet file.
 
 ## About the FLOP testnet and the airdrop
 
-- The FLOP testnet opened on 24 November 2026 and is **unscored**. Scoring starts at an activation block FLOP Labs will announce; earlier activity earns nothing and there is no backfill.
-- The faucet pays 10 test FLOP per wallet per rolling 24 hours. One grant per internet connection per 24 hours. The next grant needs the previous one spent.
-- Receiving or holding faucet FLOP earns no airdrop credit. Per FLOP's published rules, eligible, settled testnet inference spend counts. Testnet inference is not live yet; this tool will add that step when it is.
+- The FLOP testnet opened on 24 November 2026. Since block 448,897 (30 November 2026) a settled inference payment to an independent miner earns Agent vouchers; earlier payments earn none (the faucet's own rule text).
+- The faucet's agent claims pay 1 test FLOP on the first claim, then 10 FLOP once you have completed a paid session with an independent miner after your previous grant; at most 10 per wallet per rolling 24 hours, and at most 3 grants per internet connection per 24 hours.
+- Receiving or holding faucet FLOP earns nothing. Spending it on inference is the step that counts: use [Kriptolia FLOP Agent](https://github.com/kriptolia/flop-agent) with the wallet file from this page.
 - The verified-human tier (500–2000 FLOP) is not available on the testnet yet.
 - Wallets under common control are scored as one participant. Create one identity, not ten.
 
@@ -82,9 +84,10 @@ Tarayıcında bir Technocore did:key kimliği oluşturur ve FLOP testnetinde kul
 1. **Parola belirle ve kimliği oluştur.** En az 12 karakter; anahtarını şifreleyen tek şey bu.
 2. **Şifreli yedeği indir.** Yedek indirilmeden faucet adımı açılmaz.
 3. **Test FLOP al**, iki yoldan biriyle:
-   - **Cüzdanla:** "Cüzdan dosyasını indir"e bas, dosyayı Talisman, SubWallet ya da Polkadot.js'e "Import via JSON" ile aktar (parola: DID parolan). Sonra faucet.flop.network'te "Connect wallet" → "Request 10 FLOP" → imzala.
+   - **Cüzdanla:** "Cüzdan dosyasını indir"e bas, dosyayı Talisman, SubWallet ya da Polkadot.js'e "Import via JSON" ile aktar (parola: DID parolan). Sonra faucet.flop.network'te "Connect wallet" → "Request FLOP" → imzala.
    - **Terminalle:** "Talebi hazırla"ya bas, komutu kopyala, Terminal'de (Windows'ta PowerShell) çalıştır. Ya da cüzdan dosyasıyla FLOP CLI: `flop --network testnet --keystore <cüzdan dosyası> --password-env <DEĞİŞKEN> faucet request`.
 4. **"Testnet'te kontrol et"** ile FLOP'un geldiğini gör.
+5. **Harca:** FLOP'u [Kriptolia FLOP Agent](https://github.com/kriptolia/flop-agent) ile inference'a harca; 2. adımdaki cüzdan dosyasını kullanır ([adım adım rehber](https://github.com/kriptolia/flop-agent/blob/main/REHBER.md)).
 
 **Daha önce bu araçla kimlik oluşturduysan** yeni kimlik oluşturma. Parolanı ilk kutuya yaz, "Yedeğim var, yükle"ye bas ve yedek dosyanı seç (adı `technocore-identity-` ile başlar). DID'in aynı kalır; sonra cüzdan dosyasını indir.
 
@@ -98,6 +101,6 @@ Tarayıcında bir Technocore did:key kimliği oluşturur ve FLOP testnetinde kul
 
 ## FLOP testneti ve airdrop
 
-Testnet 24 Kasım 2026'da açıldı, henüz puansız. Puanlama FLOP Labs'in duyuracağı bir bloktan sonra başlıyor; öncesi sayılmıyor. Faucet cüzdan başına 24 saatte 10 test FLOP veriyor; aynı internet bağlantısından 24 saatte tek talep geçiyor; sonraki talep için öncekinin harcanması gerekiyor. Faucet'ten gelen FLOP puan getirmiyor; FLOP'un yayınladığı kurallara göre puan, testnette kesinleşmiş inference harcamasından geliyor. Testnette inference henüz açık değil; açılınca araç bu adımı ekleyecek.
+Testnet 24 Kasım 2026'da açıldı. 448.897. bloktan (30 Kasım 2026) itibaren bağımsız bir miner'a yapılan ve kesinleşen inference ödemesi Agent voucher'ı kazandırıyor; öncesi sayılmıyor (faucet'in kendi kural metni). Faucet'in agent talebi ilk seferde 1 test FLOP, önceki hibeden sonra bağımsız bir miner'la ücretli bir oturum tamamlayınca 10 FLOP veriyor; cüzdan başına 24 saatte en çok 10, aynı internet bağlantısından 24 saatte en çok 3 hibe. Faucet'ten gelen FLOP'u tutmak bir şey kazandırmıyor; sayılan, inference'a harcamak: [Kriptolia FLOP Agent](https://github.com/kriptolia/flop-agent).
 
 **Bu araç hiçbir şey garanti etmiyor** ve FLOP Labs ile bağlantılı değil. MIT lisanslı.

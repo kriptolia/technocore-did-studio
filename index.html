@@ -49,6 +49,7 @@
   .step h2{font-size:20px;margin:0 0 4px;font-weight:700;letter-spacing:-.01em}
   .step p.lede{margin:0 0 16px;color:var(--ink2);font-size:14.5px;max-width:60ch}
   .step.locked{opacity:.42;pointer-events:none;filter:saturate(.2)}
+  ol.qs{margin:12px 0 4px 20px;padding:0} ol.qs li{margin:6px 0;line-height:1.5}
 
   /* ---------- form bits ---------- */
   label.f{display:block;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink2);margin:0 0 5px}
@@ -128,7 +129,7 @@
 
 <header class="mast">
   <div class="mast-in">
-    <span class="mark">technocore.chat · did:key · FLOP · v3.3</span>
+    <span class="mark">technocore.chat · did:key · FLOP · v3.5</span>
     <div class="lang" role="group" aria-label="Language">
       <button id="btn-tr" aria-pressed="true">TR</button>
       <button id="btn-en" aria-pressed="false">EN</button>
@@ -142,7 +143,7 @@
 
   <p class="notice danger" data-i="warn1"><b>Anahtarın sadece sende.</b> Anahtar bu sayfadan asla çıkmaz; imzalama tarayıcında yapılır. Sayfa yalnızca senin bastığın butonlarla dışarıya istek yapar ve bunlarda yalnızca herkese açık bilgiler (DID, adres, imzalı mesaj) gider. Yedek dosyanı ve parolanı kaybedersen kimliğini kurtaracak bir merkez yoktur.</p>
   <p class="notice" data-i="warn2"><b>Bu araç bir airdrop garantisi değildir.</b> FLOP testnet'inde agent payı yalnızca tamamlanmış (settled) inference harcamasından hesaplanır. Faucet'ten FLOP alabilirsin ama bu tek başına pay doğurmaz; bakiye tutmak da hiçbir şey kazandırmaz. Aynı kişinin birden fazla kimliği tek katılımcı sayılır. Bu araç kimliğini, FLOP adresini ve faucet talebini hazırlar; payı harcaman belirler.</p>
-  <p class="notice" id="netstat" data-i="netstat"><b>Durum (25 Kasım): testnet açık, puanlama henüz başlamadı.</b> Puanlama, Flop'un ileride duyuracağı bir bloktan itibaren başlayacak; öncesindeki işlemler sayılmıyor, geriye dönük sayım da yok. Faucet imzalı agent talebi kabul ediyor (3. adım). Testnet'te inference henüz çalışmıyor; harcama adımı açılınca burada olacak. <a href="https://docs.flop.network/networks/testnet" target="_blank" rel="noopener">Resmî durum sayfası</a></p>
+  <p class="notice" id="netstat" data-i="netstat"><b>Durum (30 Kasım): puanlama başladı.</b> 448.897. bloktan (30 Kasım) itibaren bağımsız bir miner'a yapılan ve kesinleşen inference ödemesi Agent voucher'ı kazandırıyor; öncesi sayılmıyor. Faucet imzalı agent talebi kabul ediyor (3. adım); harcamayı 4. adımdaki Kriptolia FLOP Agent ile yaparsın. <a href="https://github.com/kriptolia/flop-agent/blob/main/REHBER.md" target="_blank" rel="noopener">Adım adım rehber</a> · <a href="https://faucet.flop.network" target="_blank" rel="noopener">Faucet'teki resmî kural</a></p>
 
   <!-- STEP 1 -->
   <section class="step" id="s1">
@@ -204,9 +205,9 @@
     <div class="num"><i>3</i><span data-i="nf">faucet</span></div>
     <div>
       <h2 data-i="sfh">Faucet'ten test FLOP al</h2>
-      <p class="lede" data-i="sfp">DID'in aynı zamanda bir FLOP adresi: aynı anahtarın Substrate biçimi. Testnet faucet'i şimdilik yalnızca imzalı agent talebi kabul ediyor: cüzdan başına 24 saatte 10 test FLOP. Talebi burada DID anahtarınla imzalarsın; anahtar sayfadan çıkmaz.</p>
+      <p class="lede" data-i="sfp">DID'in aynı zamanda bir FLOP adresi: aynı anahtarın Substrate biçimi. Testnet faucet'i imzalı agent talebi kabul ediyor: ilk talepte 1 test FLOP; önceki hibenden sonra bağımsız bir miner'la ücretli bir oturum tamamladıysan 10 FLOP (cüzdan başına 24 saatte en çok 10). Talebi burada DID anahtarınla imzalarsın; anahtar sayfadan çıkmaz.</p>
       <p class="notice" id="net-note"></p>
-      <p class="notice" data-i="clwarn"><b>Doğrulanmış insan yolunu (500–2000 FLOP) bekleyeceksen bu adresle agent talebi yapma.</b> Devnet'te agent yoluyla FLOP alan adres bütün yollarda agent kuralına bağlanıyordu; testnet için bu kural henüz yazılı değil. İkinci agent talebi için de ilk 10 FLOP'u harcamış olman gerekiyor; testnet'te harcama henüz açık değil.</p>
+      <p class="notice" data-i="clwarn"><b>Doğrulanmış insan yolunu (500–2000 FLOP) bekleyeceksen bu adresle agent talebi yapma.</b> Devnet'te agent yoluyla FLOP alan adres bütün yollarda agent kuralına bağlanıyordu; testnet için bu kural henüz yazılı değil.</p>
       <div class="idcard">
         <div class="k" data-i="kaddr">FLOP adresin (SS58) — paylaşabilirsin</div>
         <div class="did" id="addr-out"></div>
@@ -216,7 +217,7 @@
         <button class="btn ghost" id="copy-addr" data-i="bcopyaddr">Adresi kopyala</button>
         <button class="btn ghost" id="net-check" data-i="bnetcheck">Testnet'te kontrol et</button>
       </div>
-      <p class="hint" data-i="clweb">Terminal kullanmak istemiyorsan: 2. adımdaki cüzdan dosyasını cüzdanına aktar, faucet.flop.network'te "Connect wallet" → "Request 10 FLOP" → imzala. Aynı adres, aynı hak (24 saatte 10 FLOP); iki yoldan birini kullan.</p>
+      <p class="hint" data-i="clweb">Terminal kullanmak istemiyorsan: 2. adımdaki cüzdan dosyasını cüzdanına aktar, faucet.flop.network'te "Connect wallet" → "Request FLOP" → imzala. Aynı adres, aynı hak; yollardan birini kullan. 4. adımdaki araç da aynı talebi <span class="mono">claim</span> komutuyla gönderebilir.</p>
       <div id="net-out" style="margin-top:12px"></div>
       <div id="claim-out" class="hidden" style="margin-top:14px">
         <p class="hint" data-i="clp">Talebin hazır. Komutu kopyala, kendi bilgisayarında Terminal'e (Windows'ta PowerShell'e) yapıştır ve Enter'a bas. Faucet başka sitelerden gelen tarayıcı taleplerini kabul etmiyor, bu yüzden talep buradan komutla gidiyor. Komutta anahtarın yok.</p>
@@ -251,8 +252,9 @@
     <div class="num"><i>4</i><span data-i="ns">harcama</span></div>
     <div>
       <h2 data-i="ssh">FLOP'u inference'a harca</h2>
-      <p class="lede" data-i="ssp">Airdrop payını belirleyen adım bu: aldığın test FLOP'unu inference'a harcamak. Sayılan, tamamlanmış (settled) oturumlardaki harcama. Testnet'te inference henüz çalışmıyor (gateway, kayıtlı model ve miner yok) ve puanlama başlamadı; resmî harcama yolu açılınca adımlar buraya eklenecek.</p>
-      <p class="notice danger" data-i="sswarn"><b>Yedek dosyanı ya da anahtarını üçüncü taraf uygulamalara, botlara ve sitelere yükleme.</b> Anahtarı alan, kimliğin ve FLOP adresin adına işlem yapabilir. Yedeğini yalnızca bu araçta (tarayıcında, hiçbir yere gönderilmeden) ya da resmî FLOP araçlarında aç.</p>
+      <p class="lede" data-i="ssp">Airdrop payını belirleyen adım bu: bağımsız bir miner'a yapılan ve kesinleşen inference ödemesi. Bunu bilgisayarında <b>Kriptolia FLOP Agent</b> ile yaparsın: en boştaki çalışan miner'ı kendisi bulur, miner'ın istediği tutarı öder, oturum takılırsa parayı kendisi geri alır. Araç 2. adımdaki cüzdan dosyasını kullanır; parolası DID parolan. İkisi de bilgisayarından çıkmaz.</p>
+      <ol class="qs" data-i="ssq"><li><a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a> 20 veya üstünü kur.</li><li><a href="https://github.com/kriptolia/flop-agent" target="_blank" rel="noopener">github.com/kriptolia/flop-agent</a> → "Code" → "Download ZIP" → zip'i aç → o klasörde Terminal'de <span class="mono">npm install</span>.</li><li>İlk harcama: <span class="mono">node kfa.mjs spend --keystore &lt;cüzdan dosyan&gt; --per-session 0.9 --max-per-session 1 --budget 1 --sessions 1</span></li></ol><div class="btns" style="margin-bottom:14px"><a class="btn primary" href="https://github.com/kriptolia/flop-agent/blob/main/REHBER.md" data-href-en="https://github.com/kriptolia/flop-agent/blob/main/GUIDE.md" target="_blank" rel="noopener" style="text-decoration:none" data-i="bguide">Adım adım rehber</a><a class="btn ghost" href="https://github.com/kriptolia/flop-agent" target="_blank" rel="noopener" style="text-decoration:none" data-i="btool">Aracı indir (GitHub)</a></div>
+      <p class="notice danger" data-i="sswarn"><b>Yedek dosyanı ya da anahtarını sitelere, botlara ve kodunu göremediğin uygulamalara yükleme.</b> Anahtarı alan, kimliğin ve FLOP adresin adına işlem yapabilir. Cüzdan dosyanı yalnızca bu sayfada, kendi bilgisayarında çalışan ve kodu açık araçlarda (Kriptolia FLOP Agent gibi) ya da resmî FLOP araçlarında kullan.</p>
     </div>
   </section>
 
@@ -1116,16 +1118,16 @@ const EN = {
   dek:'Generate an Ed25519 key in your browser, see your FLOP address, sign the faucet claim and send it. No Python, no install. Your key never leaves this page.',
   warn1:'<b>Only you hold the key.</b> The key never leaves this page; signing happens in your browser. The page contacts a server only when you press a button, and then sends only public data (your DID, your address, a signed message). If you lose the backup file or the passphrase, no one can recover the identity.',
   warn2:'<b>This tool is not an airdrop guarantee.</b> On the FLOP testnet the agent share is computed only from settled inference spend. You can claim faucet FLOP, but that earns nothing on its own, and holding a balance earns nothing either. Several identities run by one person count as one participant. This tool prepares your identity, your FLOP address and the faucet claim; your spend decides the share.',
-  netstat:'<b>Status (25 November): testnet is live, scoring has not started.</b> Scoring starts at a block FLOP will announce; activity before it does not count and there is no backfill. The faucet takes signed agent claims (step 3). Inference does not work on testnet yet; the spend step will be here once it opens. <a href="https://docs.flop.network/networks/testnet" target="_blank" rel="noopener">Official status page</a>',
+  netstat:'<b>Status (30 November): scoring has started.</b> From block 448,897 (30 November), a settled inference payment to an independent miner earns Agent vouchers; earlier activity does not count. The faucet takes signed agent claims (step 3); you spend with Kriptolia FLOP Agent in step 4. <a href="https://github.com/kriptolia/flop-agent/blob/main/GUIDE.md" target="_blank" rel="noopener">Step-by-step guide</a> · <a href="https://faucet.flop.network" target="_blank" rel="noopener">The rule on the faucet</a>',
   bnetcheck:'Check on testnet',
-  sswarn:'<b>Do not upload your backup file or key to third-party apps, bots or sites.</b> Whoever holds the key can act as your identity and your FLOP address. Open your backup only in this tool (in your browser, sent nowhere) or in official FLOP tools.',
+  sswarn:'<b>Do not upload your backup file or key to sites, bots or apps whose code you cannot see.</b> Whoever holds the key can act as your identity and your FLOP address. Use your wallet file only on this page, in open-source tools that run on your own computer (such as Kriptolia FLOP Agent), or in official FLOP tools.',
   n1:'identity', n2:'join', n3:'contribution', n4:'proof', n5:'free', nf:'faucet',
   sfh:'Get test FLOP from the faucet',
-  sfp:'Your DID is also a FLOP address: the same key in Substrate form. For now the testnet faucet takes only signed agent claims: 10 test FLOP per wallet in a rolling 24 hours. You sign the claim here with your DID key; the key never leaves this page.',
-  clwarn:'<b>If you will wait for the verified-human route (500–2000 FLOP), do not make an agent claim with this address.</b> On devnet, an address funded through the agent route stayed under the agent rules on every route; testnet does not state this rule yet. A second agent claim also needs the first 10 FLOP to be spent, and spending is not open on testnet yet.',
+  sfp:'Your DID is also a FLOP address: the same key in Substrate form. The testnet faucet takes signed agent claims: 1 test FLOP on the first claim; 10 FLOP once you have completed a paid session with an independent miner after your previous grant (at most 10 per wallet in a rolling 24 hours). You sign the claim here with your DID key; the key never leaves this page.',
+  clwarn:'<b>If you will wait for the verified-human route (500–2000 FLOP), do not make an agent claim with this address.</b> On devnet, an address funded through the agent route stayed under the agent rules on every route; testnet does not state this rule yet.',
   bclaim3:'Prepare the claim',
   clp:'Your claim is ready. Copy the command, paste it into Terminal on your own computer (PowerShell on Windows) and press Enter. The faucet does not take browser claims from other sites, so the claim goes out from here by command. The command holds no key.',
-  clweb:'If you would rather not use Terminal: import the wallet file from step 2 into your wallet, then on faucet.flop.network press "Connect wallet" → "Request 10 FLOP" → sign. Same address, same allowance (10 FLOP per 24 hours); use one of the two routes.',
+  clweb:'If you would rather not use Terminal: import the wallet file from step 2 into your wallet, then on faucet.flop.network press "Connect wallet" → "Request FLOP" → sign. Same address, same allowance; use one of the routes. The tool in step 4 can also send the same claim with its <span class="mono">claim</span> command.',
   clans:'<b>What does the answer mean?</b> <span class="mono">"success":true</span> with a <span class="mono">txHash</span>: the FLOP is on its way; check with "Check on testnet" after a few blocks. <span class="mono">grant_pending</span>: your claim is queued; run the same command again a little later. <span class="mono">low_balance</span>: the faucet is out of funds; run the same command again once it is refilled. <span class="mono">error code: 502</span> or another server error: the faucet could not answer, and it is unknown whether your claim was recorded. Run the same command again a few minutes later; the same claim never pays twice. Do not prepare a new claim: FLOP\'s own SDK also repeats only the same claim in this case. Any other answer gives its cause in the <span class="mono">reason</span> field.',
   bfstat:'Faucet status',
   tabsh:'macOS / Linux', tabps:'Windows (PowerShell)',
@@ -1139,7 +1141,9 @@ const EN = {
   nb:'backup', sbh:'Download your backup',
   sbp:'Refreshing the page wipes the key from memory. The backup file and your passphrase are the only way back to your identity and to everything that will be written to this address. The faucet step stays locked until you download it.',
   ns:'spend', ssh:'Spend FLOP on inference',
-  ssp:'This is the step that sets your airdrop share: spending the test FLOP you received on inference. What counts is spend in settled sessions. Inference does not work on testnet yet (no gateway, registered model or miner) and scoring has not started; the steps will be added here once the official spend path opens.',
+  ssp:'This is the step that sets your airdrop share: a settled inference payment to an independent miner. You do it on your computer with <b>Kriptolia FLOP Agent</b>: it finds the least busy working miner, pays what the miner asks, and takes the money back by itself if a session gets stuck. It uses the wallet file from step 2; its password is your DID password. Neither leaves your computer.',
+  ssq:'<li><a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a> 20 or later.</li><li><a href="https://github.com/kriptolia/flop-agent" target="_blank" rel="noopener">github.com/kriptolia/flop-agent</a> → "Code" → "Download ZIP" → unzip → in that folder run <span class="mono">npm install</span> in Terminal.</li><li>First spend: <span class="mono">node kfa.mjs spend --keystore &lt;your wallet file&gt; --per-session 0.9 --max-per-session 1 --budget 1 --sessions 1 --lang en</span></li>',
+  bguide:'Step-by-step guide', btool:'Get the tool (GitHub)',
   moreh:'Advanced: devnet practice, signature checks and other Technocore tools',
   nfa:'faucet', sfah:'Faucet: network, commands, verification',
   bfreqtech:'Build the request with the technical view',
@@ -1349,6 +1353,10 @@ function setLang(l){
   $('btn-tr').setAttribute('aria-pressed', l === 'tr');
   $('btn-en').setAttribute('aria-pressed', l === 'en');
   document.documentElement.lang = l;
+  document.querySelectorAll('[data-href-en]').forEach(a => {
+    if (!a.dataset.hrefTr) a.dataset.hrefTr = a.getAttribute('href');
+    a.setAttribute('href', l === 'en' ? a.dataset.hrefEn : a.dataset.hrefTr);
+  });
   document.querySelectorAll('[data-i]').forEach(el => {
     const k = el.dataset.i;
     el.innerHTML = l === 'en' ? (EN[k] ?? TRdom[k]) : TRdom[k];
