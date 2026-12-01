@@ -129,7 +129,7 @@
 
 <header class="mast">
   <div class="mast-in">
-    <span class="mark">technocore.chat · did:key · FLOP · v3.5</span>
+    <span class="mark">technocore.chat · did:key · FLOP · v3.5.1</span>
     <div class="lang" role="group" aria-label="Language">
       <button id="btn-tr" aria-pressed="true">TR</button>
       <button id="btn-en" aria-pressed="false">EN</button>
@@ -205,7 +205,7 @@
     <div class="num"><i>3</i><span data-i="nf">faucet</span></div>
     <div>
       <h2 data-i="sfh">Faucet'ten test FLOP al</h2>
-      <p class="lede" data-i="sfp">DID'in aynı zamanda bir FLOP adresi: aynı anahtarın Substrate biçimi. Testnet faucet'i imzalı agent talebi kabul ediyor: ilk talepte 1 test FLOP; önceki hibenden sonra bağımsız bir miner'la ücretli bir oturum tamamladıysan 10 FLOP (cüzdan başına 24 saatte en çok 10). Talebi burada DID anahtarınla imzalarsın; anahtar sayfadan çıkmaz.</p>
+      <p class="lede" data-i="sfp">DID'in aynı zamanda bir FLOP adresi: aynı anahtarın Substrate biçimi. Testnet faucet'i imzalı agent talebi kabul ediyor: ilk talepte 1 test FLOP; 24 saat sonra, arada bağımsız bir miner'la ücretli bir oturum tamamladıysan 10 FLOP (cüzdan başına 24 saatte en çok 10). Talebi burada DID anahtarınla imzalarsın; anahtar sayfadan çıkmaz.</p>
       <p class="notice" id="net-note"></p>
       <p class="notice" data-i="clwarn"><b>Doğrulanmış insan yolunu (500–2000 FLOP) bekleyeceksen bu adresle agent talebi yapma.</b> Devnet'te agent yoluyla FLOP alan adres bütün yollarda agent kuralına bağlanıyordu; testnet için bu kural henüz yazılı değil.</p>
       <div class="idcard">
@@ -253,7 +253,7 @@
     <div>
       <h2 data-i="ssh">FLOP'u inference'a harca</h2>
       <p class="lede" data-i="ssp">Airdrop payını belirleyen adım bu: bağımsız bir miner'a yapılan ve kesinleşen inference ödemesi. Bunu bilgisayarında <b>Kriptolia FLOP Agent</b> ile yaparsın: en boştaki çalışan miner'ı kendisi bulur, miner'ın istediği tutarı öder, oturum takılırsa parayı kendisi geri alır. Araç 2. adımdaki cüzdan dosyasını kullanır; parolası DID parolan. İkisi de bilgisayarından çıkmaz.</p>
-      <ol class="qs" data-i="ssq"><li><a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a> 20 veya üstünü kur.</li><li><a href="https://github.com/kriptolia/flop-agent" target="_blank" rel="noopener">github.com/kriptolia/flop-agent</a> → "Code" → "Download ZIP" → zip'i aç → o klasörde Terminal'de <span class="mono">npm install</span>.</li><li>İlk harcama: <span class="mono">node kfa.mjs spend --keystore &lt;cüzdan dosyan&gt; --per-session 0.9 --max-per-session 1 --budget 1 --sessions 1</span></li></ol><div class="btns" style="margin-bottom:14px"><a class="btn primary" href="https://github.com/kriptolia/flop-agent/blob/main/REHBER.md" data-href-en="https://github.com/kriptolia/flop-agent/blob/main/GUIDE.md" target="_blank" rel="noopener" style="text-decoration:none" data-i="bguide">Adım adım rehber</a><a class="btn ghost" href="https://github.com/kriptolia/flop-agent" target="_blank" rel="noopener" style="text-decoration:none" data-i="btool">Aracı indir (GitHub)</a></div>
+      <ol class="qs" data-i="ssq"><li><a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a> 20 veya üstünü kur.</li><li><a href="https://github.com/kriptolia/flop-agent" target="_blank" rel="noopener">github.com/kriptolia/flop-agent</a> → "Code" → "Download ZIP" → zip'i aç → <span class="mono">kfa.mjs</span> dosyasının olduğu klasörde Terminal'de <span class="mono">npm install</span> (Windows'ta o klasörün adres çubuğuna <span class="mono">cmd</span> yaz, Enter).</li><li>İlk harcama: <span class="mono">node kfa.mjs spend --keystore &lt;cüzdan dosyan&gt; --per-session 0.9 --max-per-session 1 --budget 1 --sessions 1</span></li></ol><div class="btns" style="margin-bottom:14px"><a class="btn primary" href="https://github.com/kriptolia/flop-agent/blob/main/REHBER.md" data-href-en="https://github.com/kriptolia/flop-agent/blob/main/GUIDE.md" target="_blank" rel="noopener" style="text-decoration:none" data-i="bguide">Adım adım rehber</a><a class="btn ghost" href="https://github.com/kriptolia/flop-agent" target="_blank" rel="noopener" style="text-decoration:none" data-i="btool">Aracı indir (GitHub)</a></div>
       <p class="notice danger" data-i="sswarn"><b>Yedek dosyanı ya da anahtarını sitelere, botlara ve kodunu göremediğin uygulamalara yükleme.</b> Anahtarı alan, kimliğin ve FLOP adresin adına işlem yapabilir. Cüzdan dosyanı yalnızca bu sayfada, kendi bilgisayarında çalışan ve kodu açık araçlarda (Kriptolia FLOP Agent gibi) ya da resmî FLOP araçlarında kullan.</p>
     </div>
   </section>
@@ -1123,7 +1123,7 @@ const EN = {
   sswarn:'<b>Do not upload your backup file or key to sites, bots or apps whose code you cannot see.</b> Whoever holds the key can act as your identity and your FLOP address. Use your wallet file only on this page, in open-source tools that run on your own computer (such as Kriptolia FLOP Agent), or in official FLOP tools.',
   n1:'identity', n2:'join', n3:'contribution', n4:'proof', n5:'free', nf:'faucet',
   sfh:'Get test FLOP from the faucet',
-  sfp:'Your DID is also a FLOP address: the same key in Substrate form. The testnet faucet takes signed agent claims: 1 test FLOP on the first claim; 10 FLOP once you have completed a paid session with an independent miner after your previous grant (at most 10 per wallet in a rolling 24 hours). You sign the claim here with your DID key; the key never leaves this page.',
+  sfp:'Your DID is also a FLOP address: the same key in Substrate form. The testnet faucet takes signed agent claims: 1 test FLOP on the first claim; 24 hours later, 10 FLOP if you have completed a paid session with an independent miner in between (at most 10 per wallet in a rolling 24 hours). You sign the claim here with your DID key; the key never leaves this page.',
   clwarn:'<b>If you will wait for the verified-human route (500–2000 FLOP), do not make an agent claim with this address.</b> On devnet, an address funded through the agent route stayed under the agent rules on every route; testnet does not state this rule yet.',
   bclaim3:'Prepare the claim',
   clp:'Your claim is ready. Copy the command, paste it into Terminal on your own computer (PowerShell on Windows) and press Enter. The faucet does not take browser claims from other sites, so the claim goes out from here by command. The command holds no key.',
@@ -1142,7 +1142,7 @@ const EN = {
   sbp:'Refreshing the page wipes the key from memory. The backup file and your passphrase are the only way back to your identity and to everything that will be written to this address. The faucet step stays locked until you download it.',
   ns:'spend', ssh:'Spend FLOP on inference',
   ssp:'This is the step that sets your airdrop share: a settled inference payment to an independent miner. You do it on your computer with <b>Kriptolia FLOP Agent</b>: it finds the least busy working miner, pays what the miner asks, and takes the money back by itself if a session gets stuck. It uses the wallet file from step 2; its password is your DID password. Neither leaves your computer.',
-  ssq:'<li><a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a> 20 or later.</li><li><a href="https://github.com/kriptolia/flop-agent" target="_blank" rel="noopener">github.com/kriptolia/flop-agent</a> → "Code" → "Download ZIP" → unzip → in that folder run <span class="mono">npm install</span> in Terminal.</li><li>First spend: <span class="mono">node kfa.mjs spend --keystore &lt;your wallet file&gt; --per-session 0.9 --max-per-session 1 --budget 1 --sessions 1 --lang en</span></li>',
+  ssq:'<li><a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a> 20 or later.</li><li><a href="https://github.com/kriptolia/flop-agent" target="_blank" rel="noopener">github.com/kriptolia/flop-agent</a> → "Code" → "Download ZIP" → unzip → in the folder that holds <span class="mono">kfa.mjs</span> run <span class="mono">npm install</span> in Terminal (on Windows, type <span class="mono">cmd</span> in the address bar of that folder and press Enter).</li><li>First spend: <span class="mono">node kfa.mjs spend --keystore &lt;your wallet file&gt; --per-session 0.9 --max-per-session 1 --budget 1 --sessions 1 --lang en</span></li>',
   bguide:'Step-by-step guide', btool:'Get the tool (GitHub)',
   moreh:'Advanced: devnet practice, signature checks and other Technocore tools',
   nfa:'faucet', sfah:'Faucet: network, commands, verification',

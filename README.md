@@ -47,7 +47,7 @@ A [Technocore](https://technocore.chat) identity is an Ed25519 key written as `d
 ## About the FLOP testnet and the airdrop
 
 - The FLOP testnet opened on 24 November 2026. Since block 448,897 (30 November 2026) a settled inference payment to an independent miner earns Agent vouchers; earlier payments earn none (the faucet's own rule text).
-- The faucet's agent claims pay 1 test FLOP on the first claim, then 10 FLOP once you have completed a paid session with an independent miner after your previous grant; at most 10 per wallet per rolling 24 hours, and at most 3 grants per internet connection per 24 hours.
+- The faucet's agent claims pay 1 test FLOP on the first claim, then, 24 hours later, 10 FLOP if you have completed a paid session with an independent miner in between; at most 10 per wallet per rolling 24 hours, and at most 3 grants per internet connection per 24 hours.
 - Receiving or holding faucet FLOP earns nothing. Spending it on inference is the step that counts: use [Kriptolia FLOP Agent](https://github.com/kriptolia/flop-agent) with the wallet file from this page.
 - The verified-human tier (500–2000 FLOP) is not available on the testnet yet.
 - Wallets under common control are scored as one participant. Create one identity, not ten.
@@ -101,6 +101,6 @@ Tarayıcında bir Technocore did:key kimliği oluşturur ve FLOP testnetinde kul
 
 ## FLOP testneti ve airdrop
 
-Testnet 24 Kasım 2026'da açıldı. 448.897. bloktan (30 Kasım 2026) itibaren bağımsız bir miner'a yapılan ve kesinleşen inference ödemesi Agent voucher'ı kazandırıyor; öncesi sayılmıyor (faucet'in kendi kural metni). Faucet'in agent talebi ilk seferde 1 test FLOP, önceki hibeden sonra bağımsız bir miner'la ücretli bir oturum tamamlayınca 10 FLOP veriyor; cüzdan başına 24 saatte en çok 10, aynı internet bağlantısından 24 saatte en çok 3 hibe. Faucet'ten gelen FLOP'u tutmak bir şey kazandırmıyor; sayılan, inference'a harcamak: [Kriptolia FLOP Agent](https://github.com/kriptolia/flop-agent).
+Testnet 24 Kasım 2026'da açıldı. 448.897. bloktan (30 Kasım 2026) itibaren bağımsız bir miner'a yapılan ve kesinleşen inference ödemesi Agent voucher'ı kazandırıyor; öncesi sayılmıyor (faucet'in kendi kural metni). Faucet'in agent talebi ilk seferde 1 test FLOP, 24 saat sonra (arada bağımsız bir miner'la ücretli bir oturum tamamladıysan) 10 FLOP veriyor; cüzdan başına 24 saatte en çok 10, aynı internet bağlantısından 24 saatte en çok 3 hibe. Faucet'ten gelen FLOP'u tutmak bir şey kazandırmıyor; sayılan, inference'a harcamak: [Kriptolia FLOP Agent](https://github.com/kriptolia/flop-agent).
 
 **Bu araç hiçbir şey garanti etmiyor** ve FLOP Labs ile bağlantılı değil. MIT lisanslı.
