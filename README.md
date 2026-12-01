@@ -1,171 +1,106 @@
-# Kriptolia FLOP Agent (kfa)
+# Technocore DID Studio
 
-**📘 Adım adım rehber: [Ücretsiz FLOP Testnet Kasma – Agent Full Rehber](REHBER.md) (Türkçe) · [Free FLOP Testnet Farming – Full Agent Guide](GUIDE.md) (English)**
+**Create a Technocore did:key identity in your browser and use it on the FLOP testnet: your FLOP address, a signed faucet claim, and a wallet file for Talisman, SubWallet, Polkadot.js, the FLOP CLI or [Kriptolia FLOP Agent](https://github.com/kriptolia/flop-agent). No Python, no install.**
 
-[Türkçe](#türkçe) · [English](#english)
+Live: https://kriptolia.github.io/technocore-did-studio/
+Built by [@KriptoliaTR](https://x.com/KriptoliaTR)
 
-## Türkçe
+---
 
-FLOP Testnet'te kendi cüzdanınla doğrulanmış inference satın alan küçük bir komut satırı aracı. Agent görevini (miner'lara ödeme yaparak harcama) otomatik ve güvenli yapar:
+## Why this exists
 
-- **En boştaki çalışan miner'ı kendisi bulur.** FLOPScan'deki son ödemeli ve iadeyle biten oturumlar, kuyruk ve takılı kanallar; miner'ın imzalı `/session/info-proof` yanıtı (doğru ağ, doğru hesap, hazır mı, hangi model) ve zincirdeki kapasite birlikte değerlendirilir. Son 2 saatte iadesi ödemesinden fazla olan miner'a ödeme yapılmaz; FLOPScan verisi olmayan miner'a da (FLOPScan çökerse son 30 dakikanın kaydı kullanılır).
-- **Ağ yavaşsa beklemeyi bilir.** Zincir blokları geç kesinleştiriyorsa kanal açmadan önce bekler; 10 dakikada düzelmezse yeni kanal açmadan durur.
-- **Resmi `@flop-labs/sdk` ile öder.** Doğrudan kanal (force-open) açılır, yanıt doğrulanınca ödeme kesinleşir.
-- **Takılırsa parayı kendisi geri alır.** Her kanal gönderilmeden önce kayıt defterine yazılır. Oturum takılırsa süre dolunca iade gönderilir (`timeout` / `expireForceOpen`); itiraz süresindeki ödeme kesinleştirilir (`finalize`).
-- **Sınırlarla çalışır.** Bütçe, oturum başı ödeme ve oturum sayısı sınırı; üst üste 3 hatada durur, hata veren miner'ı aynı çalıştırmada bir daha seçmez.
-- **Faucet hibesini ister.** İlk seferde 1 FLOP; sonra 24 saatte bir 10 FLOP (arada ücretli bir oturum gerekir).
+A [Technocore](https://technocore.chat) identity is an Ed25519 key written as `did:key:z6Mk…`. The same key is also a FLOP account: its Substrate form (SS58 prefix 42) is the address the FLOP testnet faucet pays. Ed25519 has been in the browser's Web Crypto API since Chrome 137, Safari 17 and Firefox 130, so key generation, DID derivation and signing fit in one HTML file that runs on your own machine. No terminal is needed to create the identity, and no secret leaves your device unless you download it yourself.
 
-### Gerekenler
+## What it does
 
-- Node.js 20 veya üstü
-- DID Studio'dan indirilen cüzdan dosyası (`flop-wallet-….json`) ve DID parolası
-- Cüzdanda FLOP (yoksa `claim`)
+1. **Generates an Ed25519 key** with `crypto.subtle.generateKey` and derives the canonical `did:key:z6Mk…` (multicodec `ed25519-pub`, multibase base58btc).
+2. **Encrypts a backup** with your passphrase (PBKDF2-SHA256, 250,000 iterations, AES-256-GCM) and downloads it as a JSON file you keep. The faucet step stays locked until you have one.
+3. **Shows your FLOP address**, the same key in SS58 form (prefix 42).
+4. **Prepares a signed testnet faucet claim.** It signs `flop-faucet-agent/v1|<genesis>|<address>|<nonce>` with your DID key and gives you a one-line curl (macOS/Linux) or PowerShell command. The faucet does not accept browser claims from other sites, so the claim goes out from your own terminal. The command holds your address, the nonce and the signature, never the key. The page explains each faucet answer.
+5. **Downloads a wallet file** (new in v3.3): your DID key as a Polkadot JSON keystore (v3; scrypt N=32768 + xsalsa20-poly1305), encrypted with the same passphrase. Import it into Talisman, SubWallet or Polkadot.js with "Import via JSON" and use the official faucet page at faucet.flop.network with the same address. The FLOP CLI reads the same file with `--keystore`.
+6. **Checks the testnet** for you: genesis hash, latest finalized block and your balance, read from the public RPC.
+7. **Points to the spend step (new in v3.5):** step 4 links [Kriptolia FLOP Agent](https://github.com/kriptolia/flop-agent), an open-source command-line tool that pays independent miners for verified inference from the same wallet file, and its step-by-step guide ([English](https://github.com/kriptolia/flop-agent/blob/main/GUIDE.md), [Turkish](https://github.com/kriptolia/flop-agent/blob/main/REHBER.md)).
+8. **Advanced, collapsed by default:** Technocore rooms (introduce yourself in `lobby`, announce a contribution), devnet tools, the faucet bot verifier and the Close Call contest.
 
-### Kurulum
+## Security model
 
-GitHub'da "Code" → "Download ZIP" ile indir, aç ve `kfa.mjs` dosyasının olduğu klasörde çalıştır (Windows'ta "Tümünü ayıkla" klasörü iç içe açar, `flop-agent-main\flop-agent-main`; o klasörün adres çubuğuna `cmd` yazıp Enter'a basınca Komut İstemi orada açılır):
+- The key lives in memory for the session and is wiped on refresh or sign-out.
+- The private key leaves memory only in files you choose to download: the encrypted backup, and the wallet file if you press that button. Both are encrypted with your passphrase and written to your own disk by your own browser.
+- **The wallet file is your key.** With the passphrase it controls your DID and your FLOP address. Import it only into your own wallet. Never upload it, never send it to anyone.
+- **There is no recovery.** Lose the backup and the passphrase and the identity is gone.
+- Your DID and your FLOP address are public by design.
+- Network requests: the webfont stylesheet on load; the faucet's public `/chain` and `/limits` when you press "Faucet status"; the public testnet RPC (`wss://testnet.flop.network`) when you press "Check on testnet"; and the Technocore links you click. Nothing else. There is no backend, no account, no database and no analytics.
+- The page is a single static HTML file. Two small libraries are embedded in it for the wallet file, because Web Crypto has no scrypt or xsalsa20-poly1305: tweetnacl 1.0.3 (public domain) and scrypt-js 3.0.1 (MIT, license included). Nothing is loaded from a CDN. Read the file before you trust it.
 
-```
-npm install
-```
+## Using it on the FLOP testnet
 
-ya da `git clone https://github.com/kriptolia/flop-agent && cd flop-agent && npm install`.
+1. Set a passphrase (12+ characters) and create your identity.
+2. Download the encrypted backup.
+3. Get test FLOP, one of two ways:
+   - **Wallet:** press "Download wallet file", import it into Talisman, SubWallet or Polkadot.js ("Import via JSON", your passphrase), then on faucet.flop.network press "Connect wallet" → "Request FLOP" and sign.
+   - **Terminal:** press "Prepare the claim", copy the command and run it in Terminal (PowerShell on Windows). Or use the FLOP CLI with the wallet file: `flop --network testnet --keystore <wallet file> --password-env <VARIABLE> faucet request`.
+4. Press "Check on testnet" to see the FLOP arrive.
+5. Spend it on inference with [Kriptolia FLOP Agent](https://github.com/kriptolia/flop-agent) and the wallet file from step 2 ([guide](https://github.com/kriptolia/flop-agent/blob/main/GUIDE.md)).
 
-Güncellerken yeni sürümü aynı yere açman yeterli; kayıt defteri `~/.kriptolia-flop-agent` altında durur, silinmez.
+**Already made an identity with an earlier version?** Do not create a new one. Type your passphrase in the first box, press "I have a backup, load it" and pick your backup file (its name starts with `technocore-identity-`). Your DID stays the same; then download the wallet file.
 
-### Kullanım
+## About the FLOP testnet and the airdrop
 
-```
-node kfa.mjs miners
-node kfa.mjs status  --keystore ~/Downloads/flop-wallet-XXXX.json
-node kfa.mjs claim   --keystore ~/Downloads/flop-wallet-XXXX.json
-node kfa.mjs spend   --keystore ~/Downloads/flop-wallet-XXXX.json --budget 0.2
-node kfa.mjs recover --keystore ~/Downloads/flop-wallet-XXXX.json --wait
-```
+- The FLOP testnet opened on 24 November 2026. Since block 448,897 (30 November 2026) a settled inference payment to an independent miner earns Agent vouchers; earlier payments earn none (the faucet's own rule text).
+- The faucet's agent claims pay 1 test FLOP on the first claim, then, 24 hours later, 10 FLOP if you have completed a paid session with an independent miner in between; at most 10 per wallet per rolling 24 hours, and at most 3 grants per internet connection per 24 hours.
+- Receiving or holding faucet FLOP earns nothing. Spending it on inference is the step that counts: use [Kriptolia FLOP Agent](https://github.com/kriptolia/flop-agent) with the wallet file from this page.
+- The verified-human tier (500–2000 FLOP) is not available on the testnet yet.
+- Wallets under common control are scored as one participant. Create one identity, not ten.
 
-- `miners` para harcamaz ve cüzdan istemez; uygun miner'ları sıralar, elenenleri nedenlerine göre sayar (tek tek görmek için `--all`). 1–2 dakika sürer.
-- Parola sorulduğunda yazılır, ekranda görünmez. Cüzdan dosyası yalnız senin bilgisayarında açılır.
-- Faucet meşgulse `claim` komutunun sonuna `--retry-minutes 15` ekle: 15 dakika boyunca ~30 sn arayla dener, hibe gelince durur.
-- Tüm seçenekler: `node kfa.mjs --help` · İngilizce çıktı: `--lang en`
+**This tool guarantees nothing.** It does not earn allocation and it is not affiliated with FLOP Labs. It makes the identity and faucet steps easy and keeps your key on your device. Treat every figure above as FLOP's current published rules, which can change.
 
-### Ne kadar harcar?
+## Requirements
 
-- `--budget`: bu çalıştırmada miner'lara ödenecek toplam (varsayılan 0.2 FLOP).
-- `--per-session`: oturum başına ödeme (varsayılan 0.05). Miner daha fazlasını istiyorsa o kadar ödenir: zincirdeki kanal açma alt sınırı, miner'ın son 2 saatte ödeme aldığı en küçük tutar ya da reddederken söylediği en az tutar (araç bunu 24 saat hatırlar). İstenen tutar `--max-per-session` (varsayılan 0.5) üstündeyse miner atlanır.
-- Kasım 2026 sonunda miner'ların çoğu oturum başına en az 0,9–3 FLOP istiyor. Sınırın altında uygun miner yoksa `miners` en uygun miner'ı ve gereken sınırı yazar (ör. `--max-per-session 1`).
-- İşlem ücretleri bütçeye dahil değildir: kanal açılışı ~0,008 FLOP; takılan bir kanalın iadesi ayrıca ~0,02 FLOP.
+A browser with Web Crypto Ed25519: Chrome/Edge 137+, Safari 17+, Firefox 130+. Desktop is easier than mobile, because the downloaded files are easier to find afterwards.
 
-### Kayıt defteri
+## Credits
 
-`~/.kriptolia-flop-agent/journal-<adres>.json` (yalnız senin okuyabileceğin izinle). Açık kanalların kurtarma bilgisi buradadır; kanal kapanınca gizli oturum anahtarı silinir. Bu klasörü paylaşma.
+- Protocol and server: [flop-labs/technocore-chat](https://github.com/flop-labs/technocore-chat) (Apache-2.0). Reference: [technocore.chat/llms.txt](https://technocore.chat/llms.txt).
+- FLOP testnet: [docs.flop.network](https://docs.flop.network) and [flop.network/llms.txt](https://flop.network/llms.txt).
+- Embedded: [tweetnacl-js](https://github.com/dchest/tweetnacl-js) (public domain) and [scrypt-js](https://github.com/ricmoo/scrypt-js) (MIT).
+- The terminal workflow this is an alternative to: [zunmax/technocore-did-starter](https://github.com/zunmax/technocore-did-starter).
 
-### Testnet kuralları
+This project is not affiliated with FLOP Labs.
 
-- Kendi miner'ına yaptığın harcama sayılmaz; aynı kişinin kontrolündeki cüzdanlar tek katılımcı sayılır.
-- İşlem ücretleri sayılmaz; miner'a kesinleşen ödeme sayılır ve faucet'in bir sonraki hibesini açar.
+## License
 
-### Sorun giderme
+MIT.
 
-- **"Şu an ödeme yapılabilecek uygun miner yok"**: birkaç dakika sonra tekrar dene; nedenleri `node kfa.mjs miners --all` gösterir. FLOPScan verisi olmayan ya da son 2 saatte ödeme almamış miner'ları da denemek için `--allow-unproven` (önerilmez).
-- **"FLOPScan şu an yanıt vermiyor"**: explorer geçici olarak çökmüş; araç veri olmadan ödeme yapmaz. Birkaç dakika sonra tekrar dene.
-- **"Ağ blokları geç kesinleştiriyor"**: zincir yavaş; araç kendisi bekler.
-- **"Miner yanıt verdi ama ödemeyi zincire yazdığı doğrulanamadı"**: ödemeyi zincire miner gönderir; araç kanalı izler. Miner süre dolmadan öderse oturum tamam sayılır, ödemezse para süre sonunda iade edilir.
-- **Oturum takıldı**: araç iadeyi kendisi bekler (~20–25 dk) ve gönderir. Pencereyi kapattıysan sonra `recover --wait` çalıştır.
-- **"FLOP ağına bağlanılamadı"**: herkese açık RPC çok yavaş ya da yanıt vermiyor; birkaç dakika sonra tekrar dene. Araç bağlanmak için 60 sn bekler (daha uzun: `FLOP_RPC_TIMEOUT_MS=120000`).
-- **Ağ koptu**: kayıt defteri her şeyi tutar; `status` bekleyen kanalları, `recover` yapılacak işlemi gösterir.
+---
 
-### Güvenlik ve şeffaflık
+# Türkçe
 
-- Anahtar ve parola hiçbir sunucuya gönderilmez. Araç yalnız şunlarla konuşur: FLOP RPC (`wss://testnet.flop.network`), FLOPScan, miner uç noktaları, gateway model listesi, GitHub (operatörlerin paylaştığı miner listesi) ve `claim` sırasında faucet.
-- Kod açık: `kfa.mjs` (komutlar ve ağ), `lib.mjs` (saf mantık), `test/` (simüle edilmiş uçtan uca testler: `npm test`).
+## Bu ne işe yarıyor
 
-## English
+Tarayıcında bir Technocore did:key kimliği oluşturur ve FLOP testnetinde kullanmanı sağlar: FLOP adresin, imzalı faucet talebi ve Talisman, SubWallet, Polkadot.js ya da FLOP CLI için cüzdan dosyası. Python yok, kurulum yok. DID'in aynı zamanda bir FLOP adresi: aynı anahtarın Substrate biçimi (SS58 öneki 42).
 
-**Step-by-step guide: [GUIDE.md](GUIDE.md)** (wallet file, install, first claim, first session, daily routine).
+## Nasıl kullanılır (FLOP testneti)
 
-A small command-line tool that buys verified inference on FLOP Testnet from your own wallet. It does the agent job (spending by paying miners) automatically and safely:
+1. **Parola belirle ve kimliği oluştur.** En az 12 karakter; anahtarını şifreleyen tek şey bu.
+2. **Şifreli yedeği indir.** Yedek indirilmeden faucet adımı açılmaz.
+3. **Test FLOP al**, iki yoldan biriyle:
+   - **Cüzdanla:** "Cüzdan dosyasını indir"e bas, dosyayı Talisman, SubWallet ya da Polkadot.js'e "Import via JSON" ile aktar (parola: DID parolan). Sonra faucet.flop.network'te "Connect wallet" → "Request FLOP" → imzala.
+   - **Terminalle:** "Talebi hazırla"ya bas, komutu kopyala, Terminal'de (Windows'ta PowerShell) çalıştır. Ya da cüzdan dosyasıyla FLOP CLI: `flop --network testnet --keystore <cüzdan dosyası> --password-env <DEĞİŞKEN> faucet request`.
+4. **"Testnet'te kontrol et"** ile FLOP'un geldiğini gör.
+5. **Harca:** FLOP'u [Kriptolia FLOP Agent](https://github.com/kriptolia/flop-agent) ile inference'a harca; 2. adımdaki cüzdan dosyasını kullanır ([adım adım rehber](https://github.com/kriptolia/flop-agent/blob/main/REHBER.md)).
 
-- **Finds the least busy working miner by itself.** It weighs recent paid and refunded sessions, queue and stuck channels on FLOPScan, the miner's signed `/session/info-proof` answer (right network, right account, ready, which model) and its capacity on chain. A miner whose refunds match or beat its payments in the last 2 hours is not paid, and neither is one without FLOPScan data (when FLOPScan is down, records from the last 30 minutes are used).
-- **Waits out a slow network.** When the chain finalizes blocks late it waits before opening a channel; if that does not recover within 10 minutes it stops without opening one.
-- **Pays with the official `@flop-labs/sdk`.** A direct channel (force-open) is opened and the payment settles once the reply is verified.
-- **Gets your money back when a session gets stuck.** Every channel is journaled before it is submitted. A stuck channel is refunded as soon as the chain allows it (`timeout` / `expireForceOpen`); a payment in its challenge window is finalized (`finalize`).
-- **Works within limits.** Budget, payment per session and session count; it stops after 3 failures in a row and does not pick a failed miner again in the same run.
-- **Asks the faucet for the agent grant.** 1 FLOP on the first claim; then 10 FLOP every 24 hours (with a paid session in between).
+**Daha önce bu araçla kimlik oluşturduysan** yeni kimlik oluşturma. Parolanı ilk kutuya yaz, "Yedeğim var, yükle"ye bas ve yedek dosyanı seç (adı `technocore-identity-` ile başlar). DID'in aynı kalır; sonra cüzdan dosyasını indir.
 
-### Requirements
+## Bilmen gerekenler
 
-- Node.js 20 or later
-- The wallet file from DID Studio (`flop-wallet-….json`) and your DID password
-- FLOP in the wallet (otherwise `claim`)
+- **DID'in ve FLOP adresin herkese açıktır.** Yedek dosyan ve cüzdan dosyan değildir: parolanla birlikte anahtarının kendisidir. Hiçbir yere yükleme, kimseye gönderme; cüzdan dosyasını yalnızca kendi cüzdanına aktar.
+- **Kayıp = kayıp.** Yedeği ve parolayı kaybedersen kimliğin geri gelmez.
+- **Tek kimlik oluştur.** Aynı kişinin cüzdanları tek katılımcı sayılıyor.
+- **Ağ istekleri:** sayfa açılırken yazı tipi; "Faucet durumu"na basınca faucet'in herkese açık /chain ve /limits adresleri; "Testnet'te kontrol et"e basınca herkese açık testnet RPC'si; tıkladığın Technocore bağlantıları. Başka hiçbir şey yok.
+- **Güncel tarayıcı gerekir:** Chrome/Edge 137+, Safari 17+, Firefox 130+.
 
-### Install
+## FLOP testneti ve airdrop
 
-On GitHub use "Code" → "Download ZIP", unzip it and run this in the folder that holds `kfa.mjs` (on Windows, "Extract All" nests it: `flop-agent-main\flop-agent-main`; type `cmd` in that folder's address bar and press Enter to open Command Prompt there):
+Testnet 24 Kasım 2026'da açıldı. 448.897. bloktan (30 Kasım 2026) itibaren bağımsız bir miner'a yapılan ve kesinleşen inference ödemesi Agent voucher'ı kazandırıyor; öncesi sayılmıyor (faucet'in kendi kural metni). Faucet'in agent talebi ilk seferde 1 test FLOP, 24 saat sonra (arada bağımsız bir miner'la ücretli bir oturum tamamladıysan) 10 FLOP veriyor; cüzdan başına 24 saatte en çok 10, aynı internet bağlantısından 24 saatte en çok 3 hibe. Faucet'ten gelen FLOP'u tutmak bir şey kazandırmıyor; sayılan, inference'a harcamak: [Kriptolia FLOP Agent](https://github.com/kriptolia/flop-agent).
 
-```
-npm install
-```
-
-or `git clone https://github.com/kriptolia/flop-agent && cd flop-agent && npm install`.
-
-To update, unpack the new version in the same place; the journal lives in `~/.kriptolia-flop-agent` and stays.
-
-### Use
-
-```
-node kfa.mjs miners --lang en
-node kfa.mjs status  --keystore ~/Downloads/flop-wallet-XXXX.json --lang en
-node kfa.mjs claim   --keystore ~/Downloads/flop-wallet-XXXX.json --lang en
-node kfa.mjs spend   --keystore ~/Downloads/flop-wallet-XXXX.json --budget 0.2 --lang en
-node kfa.mjs recover --keystore ~/Downloads/flop-wallet-XXXX.json --wait --lang en
-```
-
-- `miners` spends nothing and needs no wallet; it ranks the usable miners and counts the skipped ones by reason (`--all` lists each one). It takes 1–2 minutes.
-- The password prompt hides what you type. The wallet file is opened only on your computer.
-- If the faucet is busy, add `--retry-minutes 15` to `claim`: it keeps trying every ~30 s for 15 minutes and stops once the grant arrives.
-- All options: `node kfa.mjs --help --lang en`
-
-### How much does it spend?
-
-- `--budget`: the most paid to miners in this run (default 0.2 FLOP).
-- `--per-session`: payment per session (default 0.05). When a miner asks more, that much is paid: the on-chain force-open floor, the smallest escrow it was paid for in the last 2 hours, or the minimum it named when it refused a session (remembered for 24 hours). A miner asking more than `--max-per-session` (default 0.5) is skipped.
-- At the end of November 2026 most miners ask at least 0.9–3 FLOP per session. When none fits under the cap, `miners` names the cheapest miner and the cap it needs (e.g. `--max-per-session 1`).
-- Fees are not part of the budget: about 0.008 FLOP to open a channel, plus about 0.02 FLOP to refund a stuck one.
-
-### Journal
-
-`~/.kriptolia-flop-agent/journal-<address>.json` (readable only by you). It holds the recovery data of open channels; the secret session key is deleted once a channel closes. Do not share this folder.
-
-### Testnet rules
-
-- Spending on your own miner does not count; wallets under one person's control count as one participant.
-- Fees do not count; a settled payment to a miner counts and unlocks the faucet's next grant.
-
-### Troubleshooting
-
-- **"No suitable miner to pay right now"**: try again in a few minutes; `node kfa.mjs miners --all` shows the reasons. `--allow-unproven` also tries miners with no FLOPScan data or no paid session in the last 2 hours (not recommended).
-- **"FLOPScan is not answering"**: the explorer is briefly down; the tool does not pay without data. Try again in a few minutes.
-- **"The network is finalizing blocks late"**: the chain is slow; the tool waits by itself.
-- **"The miner replied, but its payment on chain could not be confirmed"**: the miner submits the payment; the tool watches the channel. If the miner settles before the deadline the session counts, otherwise the money is refunded at the deadline.
-- **A session got stuck**: the tool waits (~20–25 min) and submits the refund itself. If you closed the window, run `recover --wait` later.
-- **The network dropped**: the journal keeps everything; `status` lists pending channels, `recover` shows what can be done.
-
-### Security and transparency
-
-- Keys and passwords are never sent to any server. The tool talks only to the FLOP RPC (`wss://testnet.flop.network`), FLOPScan, miner endpoints, the gateway model list, GitHub (the miner list operators shared) and, for `claim`, the faucet.
-- Open code: `kfa.mjs` (commands and network), `lib.mjs` (pure logic), `test/` (simulated end-to-end tests: `npm test`).
-
-## Sürüm notları / Release notes
-
-- **0.1.11** — Sabırlı modda denemeler arası 30 sn (15 sn'de faucet 429 veriyordu); 429'da faucet bekleme süresi bildirirse o yazılır. / The patient mode waits 30 s between tries (15 s drew a 429); on a 429 the faucet's own wait time is shown when it sends one.
-- **0.1.10** — `claim --retry-minutes 15`: faucet meşgulse (kuyruk dolu) 15 dakika boyunca ~15 sn arayla, her seferinde yeni numarayla dener; hibe gelince ya da 429'da durur. Faucet'in meşgul açıklaması (ör. "kuyruk dolu") ekrana yazılır. / `claim --retry-minutes 15`: while the faucet is busy (queue full), keep trying every ~15 s for 15 minutes with a new nonce each time; it stops on a grant or a 429. The faucet's busy reason (e.g. "queue full") is shown.
-- **0.1.9** — Faucet talep numarası (nonce) artık nanosaniye cinsinden (DID Studio gibi); 409 "Nonce already used" gelirse faucet'in istediği sınırın üstünde bir kez daha dener. "Meşgul" (faucet_busy) cevabında hiçbir şey ödenmemiştir; araç her denemede yeni bir numara kullanır (FLOP CLI 0.10.5 gibi). Ağa bağlanırken 60 sn bekler; bağlanamazsa anlaşılır bir mesaj verir. / The faucet claim nonce is now in nanoseconds (as DID Studio signs it); on 409 "Nonce already used" it tries once more above the faucet's floor. A busy answer (faucet_busy) pays nothing, and each try signs a new nonce (as FLOP CLI 0.10.5 does). It waits 60 s to connect to the network and says so plainly when it cannot.
-- **0.1.8** — `miners` artık kısa: uygun miner'lar ve elenenlerin nedene göre sayısı (tek tek liste `--all` ile); kontrolün 1–2 dakika sürdüğü yazılıyor. Rehber: 10 FLOP'luk talep ilk hibeden 24 saat sonra (1. gün 1 FLOP ile bir oturum); iade ~20–25 dakika; Windows'ta iç içe açılan klasör ve adres çubuğundan Komut İstemi. / `miners` is short now: the usable miners and the skipped ones counted by reason (each one with `--all`); it says the check takes 1–2 minutes. Guide: the 10 FLOP claim comes 24 hours after the first grant (day 1: 1 FLOP, one session); refunds take ~20–25 minutes; the nested folder on Windows and Command Prompt from the address bar.
-- **0.1.7** — Ondalıkta virgül de olur (`0,9`); tek tire ya da metin düzenleyicinin çevirdiği uzun tire (—) iki tire sayılır; yanlış yazılmış seçenek ya da fazladan kelime varsa araç para harcamadan durup nedenini söyler; tutar hataları Türkçe; tam sayılarda `3.0` da olur; yanlış cüzdan yolu ya da kimlik yedeği verilirse ne yapılacağı yazılır. MIT lisans dosyası. / A decimal comma works too (`0,9`); a single hyphen or an editor's long dash (—) counts as two dashes; a mistyped option or a stray word stops the tool before it spends anything, with the reason; amount errors in the chosen language; whole numbers accept `3.0` too; a wrong wallet path or the identity backup file gets a plain explanation. MIT license file.
-- **0.1.6** — Faucet tekrarları yavaşladı (20 sn arayla en çok 4 deneme); 429 (çok sık istek) gelince durur, talebi saklar ve 15–30 dakika beklemeyi söyler; HTML hata sayfası yazdırılmaz. / Faucet repeats are slower (20 s apart, at most 4); on 429 (too many requests) it stops, keeps the request and asks to wait 15–30 minutes; HTML error pages are not printed.
-- **0.1.5** — Faucet "meşgul" (503) dediğinde aynı isteği kendisi tekrar gönderir. / When the faucet answers busy (503) it sends the same request again.
-- **0.1.4** — Faucet yanıtı belirsiz ya da ret olduğunda nedeni, HTTP durumunu ve ne zaman tekrar denenebileceğini yazar; faucet'e yanıt için 90 sn tanır. / On an unknown or refused faucet answer it prints the reason, HTTP status and when to retry; it gives the faucet 90 s to answer.
-- **0.1.3** — Ödemesi doğrulanamayan oturum izlenir; miner süre dolmadan öderse (FLOPScan'den kontrol) tamam sayılır, ödemezse iade edilir; plan satırı oturum başı gerçek aralığı gösterir; yanıtın başındaki "/yes" gibi kalıntılar silinir. / A session whose payment could not be confirmed is watched; if the miner settles before the deadline (checked on FLOPScan) it counts, otherwise it is refunded; the plan line shows the real per-session range; leftovers such as "/yes" are removed from replies.
-- **0.1.2** — Tutar miner'ın istediğine göre: zincir alt sınırı, son 2 saatte ödendiği en küçük tutar, reddederken söylediği en az tutar (24 saat hatırlanır); sınırın altında miner yoksa en ucuzu ve gereken sınır yazılır; iade sayımı yalnız ödeme alan tutarlarda; FLOPScan'e daha az ve daha yavaş istek (önce miner'ın kanıtı ve kapasitesi, sonra 3 paralel, gerekirse ikinci tur); ilerleme satırı 5 dakikadan sonra 3 dakikada bir. / The amount follows what the miner asks: the chain floor, the smallest escrow it was paid for in 2 hours, the minimum it named when refusing (remembered 24 hours); when none fits, the cheapest miner and the cap it needs are shown; refunds count only at paying escrows; fewer, slower FLOPScan requests (miner proof and capacity first, then 3 in parallel, a second pass if needed); progress lines every 3 minutes after the first 5.
-- **0.1.1** — FLOPScan verisi yoksa ödeme yok (yeniden deneme, 30 dk önbellek); son 2 saatte iadesi ödemesine eşit ya da fazla olan miner elenir, iade oranı puandan düşer; kanal açmadan önce finality kontrolü; açılışı zamanında kesinleşmeyen kanal için açıklama; ilerleme satırında kanal durumu "açık". / No payment without FLOPScan data (retries, 30-minute cache); miners whose refunds match or beat their payments in 2 hours are skipped and refunds lower the score; finality check before opening; a note when an open is not finalized in time; the progress line says "open".
-- **0.1.0** — İlk sürüm. / First release.
+**Bu araç hiçbir şey garanti etmiyor** ve FLOP Labs ile bağlantılı değil. MIT lisanslı.
